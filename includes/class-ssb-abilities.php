@@ -212,8 +212,116 @@ final class SSB_Abilities {
                 'permission_callback' => $admin,
                 'meta' => $meta(false),
             ));
+            self::register_control($admin, $meta);
         } catch (\Throwable $e) {
             // The Abilities API changed shape: the REST routes keep working.
         }
+    }
+
+    /** Site control: Porto options, Elementor elements, cache and allow-listed options (1.11.0). */
+    private static function register_control($admin, $meta) {
+
+        wp_register_ability('smartsite-seo/porto-get-options', array(
+            'label' => 'Read Porto theme options',
+            'description' => 'Without keys: lists every Porto Theme Options key with type, a short value and whether it is writable (search filters by key). With keys: returns their full values. Logo and favicon are image keys in Redux media format.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('keys' => array('type' => 'array', 'items' => array('type' => 'string')), 'search' => array('type' => 'string'))),
+            'execute_callback' => function ($input) { return SSB_Control::porto_get(isset($input['keys']) ? $input['keys'] : array(), isset($input['search']) ? $input['search'] : ''); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/porto-set-options', array(
+            'label' => 'Change Porto theme options',
+            'description' => 'Sets allow-listed Porto Theme Options: image keys (' . implode(', ', SSB_Control::porto_media_keys()) . ') take a Media Library ID (0 clears), plus logo-width*, share-*, social keys. Previous values are logged for control-undo; Porto CSS is rebuilt and caches purged. Use dry_run=true to preview.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('values' => array('type' => 'object'), 'note' => array('type' => 'string'), 'dry_run' => array('type' => 'boolean', 'default' => false)), 'required' => array('values')),
+            'execute_callback' => function ($input) { return SSB_Control::porto_set(isset($input['values']) ? $input['values'] : null, isset($input['note']) ? $input['note'] : '', !empty($input['dry_run'])); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/theme-get-mods', array(
+            'label' => 'Read Customizer theme settings (any theme)',
+            'description' => 'Works with any theme (Astra, Kadence, GeneratePress, Blocksy, OceanWP, Twenty* and others): without keys lists the active theme\'s Customizer settings (theme mods) with a short value; with keys returns full values. custom_logo is the logo Media Library ID.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('keys' => array('type' => 'array', 'items' => array('type' => 'string')), 'search' => array('type' => 'string'))),
+            'execute_callback' => function ($input) { return SSB_Control::theme_mods_get(isset($input['keys']) ? $input['keys'] : array(), isset($input['search']) ? $input['search'] : ''); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/theme-set-mods', array(
+            'label' => 'Change Customizer theme settings (any theme)',
+            'description' => 'Sets theme mods of the active theme (logo via custom_logo = Media Library ID, colours, header and footer options). null removes a setting. Previous values are logged for control-undo and caches are purged. Use dry_run=true to preview.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('values' => array('type' => 'object'), 'note' => array('type' => 'string'), 'dry_run' => array('type' => 'boolean', 'default' => false)), 'required' => array('values')),
+            'execute_callback' => function ($input) { return SSB_Control::theme_mods_set(isset($input['values']) ? $input['values'] : null, isset($input['note']) ? $input['note'] : '', !empty($input['dry_run'])); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/elementor-outline', array(
+            'label' => 'Read an Elementor page or template',
+            'description' => 'Outline of the Elementor element tree of a page, post, product or Porto/Elementor template: element id, widget type and its text, link and image settings. search keeps only elements containing the text; element_id returns that element with all settings.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('post_id' => array('type' => 'integer'), 'search' => array('type' => 'string'), 'element_id' => array('type' => 'string')), 'required' => array('post_id')),
+            'execute_callback' => function ($input) { return SSB_Control::elementor_outline(isset($input['post_id']) ? $input['post_id'] : 0, isset($input['search']) ? $input['search'] : '', isset($input['element_id']) ? $input['element_id'] : ''); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/elementor-update-element', array(
+            'label' => 'Change one Elementor element',
+            'description' => 'Merges settings into one element (only the given keys change; null removes a key), e.g. title, subtitle, editor, html, link {url}, image {id,url}, icon_list. The previous settings are logged for control-undo; Elementor CSS and caches are cleared. Use dry_run=true to preview.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('post_id' => array('type' => 'integer'), 'element_id' => array('type' => 'string'), 'settings' => array('type' => 'object'), 'note' => array('type' => 'string'), 'dry_run' => array('type' => 'boolean', 'default' => false)), 'required' => array('post_id', 'element_id', 'settings')),
+            'execute_callback' => function ($input) {
+                return SSB_Control::elementor_update(isset($input['post_id']) ? $input['post_id'] : 0, isset($input['element_id']) ? $input['element_id'] : '', isset($input['settings']) ? $input['settings'] : null, isset($input['note']) ? $input['note'] : '', !empty($input['dry_run']));
+            },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/purge-cache', array(
+            'label' => 'Purge page caches',
+            'description' => 'Without url: purges LiteSpeed (and WP Rocket, W3TC, WP Super Cache when present), Elementor CSS and the object cache. With url: purges only that page on this site.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('url' => array('type' => 'string'))),
+            'execute_callback' => function ($input) { return !empty($input['url']) ? SSB_Control::purge_url($input['url']) : SSB_Control::purge_all(); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/get-options', array(
+            'label' => 'Read WordPress / WooCommerce options',
+            'description' => 'Returns the values of the named options and whether each is writable. Secrets, keys and core URLs are never returned.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('names' => array('type' => 'array', 'items' => array('type' => 'string'))), 'required' => array('names')),
+            'execute_callback' => function ($input) { return SSB_Control::option_get(isset($input['names']) ? $input['names'] : array()); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/set-options', array(
+            'label' => 'Change WordPress / WooCommerce options',
+            'description' => 'Sets allow-listed options (site title, tagline, icon, logo, reading settings, WooCommerce store address, currency format, store notice, email sender, shop pages, catalogue layout). Site URLs, admin email, registration, roles, plugins, themes and secrets are refused. Previous values are logged for control-undo. Use dry_run=true to preview.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('values' => array('type' => 'object'), 'note' => array('type' => 'string'), 'dry_run' => array('type' => 'boolean', 'default' => false)), 'required' => array('values')),
+            'execute_callback' => function ($input) { return SSB_Control::option_set(isset($input['values']) ? $input['values'] : null, isset($input['note']) ? $input['note'] : '', !empty($input['dry_run'])); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/control-history', array(
+            'label' => 'List site control changes',
+            'description' => 'Recent Porto, Elementor and option changes made through this plugin, with old and new values.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('limit' => array('type' => 'integer', 'default' => 30))),
+            'execute_callback' => function ($input) { return SSB_Control::history(isset($input['limit']) ? $input['limit'] : 30); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/control-undo', array(
+            'label' => 'Undo a site control change',
+            'description' => 'Restores the value from before one control-history entry (the undo itself is logged too).',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('id' => array('type' => 'string')), 'required' => array('id')),
+            'execute_callback' => function ($input) { return SSB_Control::undo(isset($input['id']) ? (string) $input['id'] : ''); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+
     }
 }

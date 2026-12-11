@@ -1,6 +1,21 @@
-# SmartSite SEO Bridge 1.10.3
+# SmartSite SEO Bridge 1.11.0
 
 Full control of Rank Math SEO for administrators and connected tools (Jetpack / WordPress.com MCP, REST, Abilities API). Works on any WordPress site with Rank Math: the plugin ships no site-specific content.
+
+## What's new in 1.11.0: site control
+
+General-purpose site control for connected tools. Every module switches itself on only when the site has what it needs, so the same ZIP works on every site. Every write is administrator-only, stores the previous value in a change log (last 100) and can be undone; most writes accept `dry_run`.
+
+| Ability | What it does | Works on |
+|---|---|---|
+| `theme-get-mods` / `theme-set-mods` | Customizer settings of the active theme (`custom_logo` = Media Library ID, colours, header/footer options) | any theme |
+| `porto-get-options` / `porto-set-options` | Porto Theme Options: logo, retina/sticky/overlay/footer logo, favicon and Apple icons from a Media Library ID; `logo-width*`, `share-*`, social keys. Porto CSS is rebuilt | Porto |
+| `elementor-outline` / `elementor-update-element` | Read the element tree of a page, post, product or Porto/Elementor template; change one element's settings (text, link, image, list). Elementor CSS is cleared | Elementor |
+| `purge-cache` | Purge everything or one URL: LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, Elementor CSS, object cache | any |
+| `get-options` / `set-options` | Allow-listed WordPress and WooCommerce options: site title, tagline, icon, logo, reading, store address, currency format, store notice, email sender, shop pages, catalogue layout | any / WooCommerce |
+| `control-history` / `control-undo` | List changes made through these abilities and undo one | any |
+
+Deliberately not possible: running code, writing files, SQL, users and roles, installing or switching plugins and themes, site URLs, admin email, registration, and any option whose name looks like a key, secret, token, password or licence. Allow-lists can be extended with the filters `ssb_porto_writable_keys`, `ssb_porto_writable_prefixes`, `ssb_control_writable_options`, `ssb_theme_mod_media_keys` and `ssb_elementor_post_types`.
 
 ## What's new in 1.10.3
 
