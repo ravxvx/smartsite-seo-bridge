@@ -1,6 +1,16 @@
-# SmartSite SEO Bridge 1.11.0
+# SmartSite SEO Bridge 1.12.0
 
 Full control of Rank Math SEO for administrators and connected tools (Jetpack / WordPress.com MCP, REST, Abilities API). Works on any WordPress site with Rank Math: the plugin ships no site-specific content.
+
+## What's new in 1.12.0: speed tools
+
+| Ability | What it does | Works on |
+|---|---|---|
+| `performance-report` | Read-only: PHP, OPcache, object cache drop-in and whether Redis (6379) / Memcached (11211) answer on localhost, autoloaded options size and largest entries, revisions, Action Scheduler backlog, key LiteSpeed settings, development-mode flags (constants, LiteSpeed debug, admin bar entries). `probe=true` times a few uncached pages from the server itself | any |
+| `litespeed-get` / `litespeed-set` | LiteSpeed Cache settings: `cache*`, `object` / `object-*` (object cache), `crawler*`, `optm-*` (CSS/JS/HTML), `media-*` (lazy load), `guest`, `esi`, `debug*`. Saved through LiteSpeed's own settings API (drop-in and .htaccess update as in wp-admin), logged for `control-undo`, `dry_run` supported. Credentials and CDN/QUIC.cloud keys are never shown or written | LiteSpeed Cache |
+| `search-options` | Find option names by text with size, autoload and a short value (secrets hidden) | any |
+
+`set-options` can now also change `googlesitekit_active_modules` (turn Site Kit modules such as Sign in with Google on or off), Site Kit Sign in with Google settings, and a few WooCommerce front-end switches (order attribution, AJAX add to cart). Extra filters: `ssb_litespeed_writable_prefixes`, `ssb_control_writable_prefixes`, `ssb_control_option_allowed`.
 
 ## What's new in 1.11.0: site control
 

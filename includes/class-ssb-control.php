@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * Site control for administrators and connected tools: Porto theme options, Elementor elements,
- * cache purge and an allow-list of WordPress / WooCommerce options.
+ * cache purge, an allow-list of WordPress / WooCommerce options and (via SSB_Performance) LiteSpeed settings.
  *
  * Every write stores the previous value in a change log that can be undone. There is deliberately
  * no way to run code, write files, run SQL, change users or switch plugins and themes.
@@ -40,6 +40,11 @@ final class SSB_Control {
         return $id;
     }
 
+    /** Lets other modules (LiteSpeed settings) write to the same undoable change log. */
+    public static function log_external($kind, $target, $before, $after, $note) {
+        return self::log_add($kind, $target, $before, $after, $note);
+    }
+
     public static function history($limit = 30) {
         $out = array();
         foreach (array_slice(self::log_all(), 0, max(1, min(100, (int) $limit))) as $e) {
@@ -67,6 +72,8 @@ final class SSB_Control {
                     return self::porto_write($e['before'], $note);
                 case 'elementor':
                     return self::elementor_restore((int) $e['target']['post_id'], (string) $e['target']['element_id'], $e['before'], $note);
+                case 'litespeed':
+                    return SSB_Performance::litespeed_restore($e['before'], $note);
                 case 'option':
                     return self::option_write((string) $e['target'], $e['before'], $note, true);
                 case 'theme_mod':
@@ -614,7 +621,7 @@ final class SSB_Control {
             'woocommerce_catalog_rows', 'woocommerce_catalog_columns', 'woocommerce_enable_reviews', 'woocommerce_review_rating_required',
         );
         $exact = (array) apply_filters('ssb_control_writable_options', $exact);
-        return in_array($name, $exact, true);
+        return (bool) apply_filters('ssb_control_option_allowed', in_array($name, $exact, true), $name);
     }
 
     public static function option_get($names) {

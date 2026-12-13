@@ -323,5 +323,42 @@ final class SSB_Abilities {
             'meta' => $meta(false),
         ));
 
+        wp_register_ability('smartsite-seo/performance-report', array(
+            'label' => 'Speed and server report',
+            'description' => 'Read-only: PHP and OPcache, object cache (drop-in, Redis/Memcached reachable on localhost), autoloaded options size, revisions, Action Scheduler backlog, key LiteSpeed settings and anything that looks like a development mode (constants, LiteSpeed debug, admin bar entries). probe=true also times a few uncached pages from the server itself.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('probe' => array('type' => 'boolean', 'default' => false))),
+            'execute_callback' => function ($input) { return SSB_Performance::report(!empty($input['probe'])); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/litespeed-get', array(
+            'label' => 'Read LiteSpeed Cache settings',
+            'description' => 'Without keys: lists LiteSpeed Cache settings (keys without the litespeed.conf. prefix), whether each is writable, and its value (search filters by key). With keys: returns those values. Credentials and CDN/QUIC.cloud settings are hidden.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('search' => array('type' => 'string'), 'keys' => array('type' => 'array', 'items' => array('type' => 'string')))),
+            'execute_callback' => function ($input) { return SSB_Performance::litespeed_get(isset($input['search']) ? $input['search'] : '', isset($input['keys']) ? $input['keys'] : array()); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/litespeed-set', array(
+            'label' => 'Change LiteSpeed Cache settings',
+            'description' => 'Sets LiteSpeed Cache settings: cache-*, object (object cache) and object-*, crawler*, optm-* (CSS/JS/HTML optimisation), media-* (lazy load), guest, esi, debug and debug-disable_all. Saved through LiteSpeed\'s own settings API so the object-cache drop-in and .htaccess rules update as in wp-admin. Values are cast to the current type. Previous values are logged for control-undo and caches are purged. Use dry_run=true to preview.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('values' => array('type' => 'object'), 'note' => array('type' => 'string'), 'dry_run' => array('type' => 'boolean', 'default' => false)), 'required' => array('values')),
+            'execute_callback' => function ($input) { return SSB_Performance::litespeed_set(isset($input['values']) ? $input['values'] : null, isset($input['note']) ? $input['note'] : '', !empty($input['dry_run'])); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/search-options', array(
+            'label' => 'Find options by name',
+            'description' => 'Read-only: lists option names containing the search text (at least 3 characters) with size, autoload, whether set-options may change it, and a short value. Values of anything that looks like a secret are hidden.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('search' => array('type' => 'string'), 'limit' => array('type' => 'integer', 'default' => 50)), 'required' => array('search')),
+            'execute_callback' => function ($input) { return SSB_Performance::options_search(isset($input['search']) ? $input['search'] : '', isset($input['limit']) ? $input['limit'] : 50); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+
     }
 }
