@@ -412,6 +412,7 @@ final class SSB_Performance {
             'woocommerce_allow_tracking',
             'woocommerce_cart_redirect_after_add',
             'woocommerce_enable_ajax_add_to_cart',
+            'WPLANG',
         );
         return array_merge((array) $list, $extra);
     }

@@ -360,5 +360,51 @@ final class SSB_Abilities {
             'meta' => $meta(true),
         ));
 
+        wp_register_ability('smartsite-seo/alt-plan', array(
+            'label' => 'Plan: alt text for images without one',
+            'description' => 'Read-only: featured and product gallery images of published items whose alt text is empty, with the alt text that alt-apply would set (item title, plus the site name for products).',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('limit' => array('type' => 'integer', 'default' => 300))),
+            'execute_callback' => function ($input) { return SSB_SeoFix::alt_plan(isset($input['limit']) ? (int) $input['limit'] : 300); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/alt-apply', array(
+            'label' => 'Set alt text on images without one',
+            'description' => 'Sets the planned alt texts (all, or only the given attachment ids). Images that already have alt text are never changed. Returns a log_id for alt-undo.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('ids' => array('type' => 'array', 'items' => array('type' => 'integer')))),
+            'execute_callback' => function ($input) { return SSB_SeoFix::alt_apply(isset($input['ids']) ? (array) $input['ids'] : array()); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/alt-undo', array(
+            'label' => 'Undo an alt text run',
+            'description' => 'Clears the alt texts set by one alt-apply run.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('log_id' => array('type' => 'string')), 'required' => array('log_id')),
+            'execute_callback' => function ($input) { return SSB_SeoFix::alt_undo(isset($input['log_id']) ? (string) $input['log_id'] : ''); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+        wp_register_ability('smartsite-seo/h1-plan', array(
+            'label' => 'Plan: extra H1 headings in content',
+            'description' => 'Read-only: published posts and pages (or the given ids) whose content contains H1 headings, which duplicate the H1 title printed by the theme.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('ids' => array('type' => 'array', 'items' => array('type' => 'integer')))),
+            'execute_callback' => function ($input) { return SSB_SeoFix::h1_plan(isset($input['ids']) ? (array) $input['ids'] : array()); },
+            'permission_callback' => $admin,
+            'meta' => $meta(true),
+        ));
+        wp_register_ability('smartsite-seo/h1-apply', array(
+            'label' => 'Change extra H1 headings in content to H2',
+            'description' => 'Changes H1 headings inside the content of the planned items (or the given ids) to H2. Elementor items are skipped. Each change is a normal WordPress revision.',
+            'category' => 'smartsite-seo',
+            'input_schema' => array('type' => 'object', 'properties' => array('ids' => array('type' => 'array', 'items' => array('type' => 'integer')))),
+            'execute_callback' => function ($input) { return SSB_SeoFix::h1_apply(isset($input['ids']) ? (array) $input['ids'] : array()); },
+            'permission_callback' => $admin,
+            'meta' => $meta(false),
+        ));
+
     }
 }

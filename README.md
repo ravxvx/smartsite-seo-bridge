@@ -1,4 +1,11 @@
-# SmartSite SEO Bridge 1.12.0
+# SmartSite SEO Bridge 1.12.1
+
+## What's new in 1.12.1: bulk SEO fixes
+
+- `alt-plan` / `alt-apply` / `alt-undo`: alt text for featured and product gallery images that have none (item title, plus site name for products). Existing alt texts are never changed.
+- `h1-plan` / `h1-apply`: H1 headings inside post and page content become H2 (the theme already prints the title as H1). Elementor items are skipped; changes are normal revisions.
+- `set-options` may change `WPLANG` (site language, e.g. en_IE for og:locale).
+
 
 Full control of Rank Math SEO for administrators and connected tools (Jetpack / WordPress.com MCP, REST, Abilities API). Works on any WordPress site with Rank Math: the plugin ships no site-specific content.
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SmartSite SEO Bridge
  * Description: Full control of Rank Math SEO for administrators and connected tools: REST meta fields, SEO audit with estimated score, schema, redirects, change history with undo, backed-up settings changes and an admin dashboard. Site control: Porto theme options, Elementor elements, cache purge and allow-listed options, every change undoable. Speed: performance report and LiteSpeed Cache settings.
- * Version: 1.12.0
+ * Version: 1.12.1
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: SmartSite
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SSB_VERSION', '1.12.0');
+define('SSB_VERSION', '1.12.1');
 define('SSB_FILE', __FILE__);
 define('SSB_DIR', plugin_dir_path(__FILE__));
 
@@ -29,6 +29,7 @@ require_once SSB_DIR . 'includes/class-ssb-images.php';
 require_once SSB_DIR . 'includes/class-ssb-sitetools.php';
 require_once SSB_DIR . 'includes/class-ssb-control.php';
 require_once SSB_DIR . 'includes/class-ssb-performance.php';
+require_once SSB_DIR . 'includes/class-ssb-seofix.php';
 require_once SSB_DIR . 'includes/class-ssb-rest.php';
 require_once SSB_DIR . 'includes/class-ssb-abilities.php';
 require_once SSB_DIR . 'includes/class-ssb-admin.php';
